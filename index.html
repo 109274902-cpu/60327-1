@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>喵喵咖啡廳：VIP 貓貓挑戰！</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a cute and cozy feel */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+
+        :root {
+            --color-bg: #ffe0b2; /* 淺橙色/米色，溫暖的貓咪色調背景 */
+            --color-wood-dark: #8b4513; /* 深木棕色，更自然的咖啡廳木質感 */
+            --color-wood-light: #d2b48c; /* 淺木棕色，柔和的木質桌面 */
+            --color-brown-dark: #5a2e0c; /* 極深咖啡色，用於文字/邊框，清晰閱讀 */
+            --color-accent: #f4a261; /* 溫暖的橙色，用於標頭/按鈕，活潑可愛 */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: var(--color-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            overflow: hidden;
+            color: var(--color-brown-dark);
+        }
+
+        .game-container {
+            width: 95%;
+            max-width: 800px;
+            aspect-ratio: 4/3; 
+            background: var(--color-wood-light);
+            border: 10px solid var(--color-wood-dark);
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.5s ease-in-out;
+            z-index: 10;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: var(--color-accent); 
+            color: var(--color-brown-dark); 
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-bottom: 5px solid var(--color-wood-dark);
+        }
+
+        .game-area {
+            flex-grow: 1;
+            position: relative;
+            padding: 20px 20px 0 20px;
+            /* 移除舊的背景圖和透明度，確保 z-index 正常 */
+        }
+        
+        .game-area-background {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('https://em-content.zobj.net/source/apple/391/cat_1f408.png'); /* Subtle cat pattern */
+            background-size: 50px;
+            background-repeat: repeat;
+            opacity: 0.1; /* Make it transparent */
+            z-index: 1;
+        }
+
+        .game-area-content {
+            position: relative;
+            z-index: 5; /* 確保所有遊戲內容在背景之上 */
+            height: 100%;
+        }
+        
+        .table {
+            background: var(--color-wood-dark);
+            width: 100%;
+            height: 120px;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-radius: 20px 20px 0 0;
+            border-top: 5px solid #8e7a68; 
+            z-index: 10;
+        }
+        
+        .machines {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px; 
+            flex-wrap: wrap; 
+            justify-content: center;
+            z-index: 15;
+            max-width: 90%;
+        }
+        
+        .machine {
+            width: 90px;
+            height: 100px;
+            border: 4px solid var(--color-brown-dark);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s, opacity 0.3s;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            font-size: 1.2rem; /* Smaller font for cat names */
+            opacity: 0.5;
+            cursor: not-allowed;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.2); 
+            font-weight: 700;
+            text-align: center;
+            padding: 2px;
+            z-index: 15; /* 確保在 game-area-background 之上 */
+        }
+        
+        .machine.active {
+            opacity: 1.0;
+            cursor: pointer;
+        }
+
+        .machine.active:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+
+        .machine.active:active {
+            transform: scale(0.95);
+        }
+
+        .machine.correct {
+            animation: bounce 0.5s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Specific machine colors */
+        .machine.latte { background: #f5b041; color: #fff; } 
+        .machine.cappuccino { background: #b07d57; color: #fff; } 
+        .machine.espresso { background: #2a1a12; color: #fff; } 
+        .machine.americano { background: #784411; color: #fff; } 
+        .machine.green_tea { background: #66bb6a; color: var(--color-brown-dark); } 
+        .machine.black_tea { background: #e53935; color: #fff; } 
+
+
+        .customer {
+            position: absolute;
+            bottom: 120px; 
+            width: 80px;
+            height: 80px;
+            transition: left 1s ease-out, opacity 0.3s;
+            z-index: 12;
+            cursor: default;
+        }
+
+        .customer-1 { left: 15%; }
+        .customer-2 { left: 45%; }
+        .customer-3 { left: 75%; }
+
+        .bubble {
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            border: 3px solid var(--color-brown-dark);
+            border-radius: 20px;
+            padding: 8px 12px;
+            display: block;
+            z-index: 20;
+            white-space: nowrap;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            animation: pop-in 0.3s ease-out;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        
+        /* VIP Bubble */
+        .customer.vip .bubble {
+            background: linear-gradient(135deg, #fff7ad, #ffd700);
+            font-size: 1.0rem;
+            padding: 10px 14px;
+            color: var(--color-brown-dark);
+        }
+        .customer.vip .bubble::before { /* little star */
+            content: '⭐';
+            position: absolute;
+            left: -10px;
+            top: -10px;
+            font-size: 1.2em;
+            animation: pulse-gold 1.5s infinite;
+        }
+        .customer.vip .bubble::after { /* little star */
+            content: '⭐';
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 1.2em;
+            animation: pulse-gold 1.5s infinite reverse;
+        }
+
+
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-right: 3px solid var(--color-brown-dark);
+            border-bottom: 3px solid var(--color-brown-dark);
+            border-radius: 4px;
+        }
+        
+        .customer.vip .bubble::after {
+            background: #fff7ad;
+        }
+
+
+        @keyframes pop-in {
+            0% { transform: translateX(-50%) scale(0.5); opacity: 0; }
+            100% { transform: translateX(-50%) scale(1); opacity: 1; }
+        }
+
+        /* Patience Bar Styles */
+        .patience-bar-container {
+            position: absolute;
+            top: -70px; /* Above the bubble */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 8px;
+            background: #f0f0f0;
+            border: 1px solid var(--color-brown-dark);
+            border-radius: 4px;
+            overflow: hidden;
+            z-index: 25;
+        }
+        
+        /* VIPs have a different patience bar position */
+        .customer.vip .patience-bar-container {
+             top: -75px;
+        }
+
+        .patience-bar {
+            height: 100%;
+            width: 100%; /* Default 100% */
+            background: #4CAF50; /* Green: High patience */
+            transition: width 0.3s, background 0.3s;
+        }
+
+        /* Change color when patience is low */
+        .customer[data-patience-level="low"] .patience-bar {
+            background: #FF9800; /* Orange */
+        }
+        .customer[data-patience-level="critical"] .patience-bar {
+            background: #F44336; /* Red */
+        }
+
+
+        /* Message Box for Start/End & Penalty */
+        .overlay-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(var(--color-brown-dark), 0.9); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .overlay-screen.hidden {
+            display: none !important;
+        }
+
+        .message-box {
+            background: #fff;
+            border: 5px solid var(--color-brown-dark);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            font-size: 1.25rem;
+            max-width: 80%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .message-box button {
+            background: var(--color-accent);
+            color: var(--color-brown-dark); 
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px var(--color-brown-dark);
+        }
+        
+        .message-box button:hover {
+            background: #f18c4c; 
+        }
+
+        .message-box button:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .temp-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 150;
+            white-space: nowrap;
+            animation: fade-out 1.5s forwards;
+            font-weight: 700;
+        }
+        
+        /* Special Combo Message */
+        .combo-message {
+            background: linear-gradient(135deg, #f5b041, #f19a1a);
+            color: var(--color-brown-dark);
+            font-size: 1.2rem;
+            border: 3px solid #fff;
+        }
+
+        .error-message {
+            background: #FF5252;
+        }
+
+        @keyframes fade-out {
+            0% { opacity: 1; transform: translate(-50%, -50%); }
+            100% { opacity: 0; transform: translate(-50%, -80%); }
+        }
+
+        /* SVG Customer Icons */
+        .customer-icon {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #fff; /* Default white background for cat face */
+            border: 3px solid var(--color-brown-dark);
+            position: relative;
+        }
+        
+        .customer-icon svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        /* VIP Customer Icon Style */
+        .customer.vip .customer-icon {
+            border-color: #ffd700; /* Gold border */
+            border-width: 5px;
+            animation: pulse-gold 1.5s infinite;
+        }
+        
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 10px 0px rgba(255,215,0,0.5); }
+            50% { box-shadow: 0 0 20px 10px rgba(255,215,0,1); }
+            100% { box-shadow: 0 0 10px 0px rgba(255,215,0,0.5); }
+        }
+        
+        /* Random cat colors */
+        .cat-beige { background: #f0ead6; }
+        .cat-orange { background: #ffbe6d; }
+        .cat-gray { background: #cccccc; }
+        .cat-black { background: #444444; }
+        .cat-white { background: #ffffff; }
+
+
+        /* --- Dancing Cats --- */
+        .dancing-cat {
+            position: fixed; 
+            z-index: 5;
+            bottom: 10%; 
+            will-change: transform; 
+            font-size: 5rem;
+            line-height: 1; 
+            white-space: nowrap;
+            display: flex;
+            align-items: flex-end; 
+            height: 120px; 
+        }
+        
+        .cat-emoji {
+            display: inline-block;
+            transform-origin: bottom center; 
+            animation: cat-bob 1s infinite alternate ease-in-out; 
+        }
+
+        .cat-left {
+            left: 5%;
+            animation: dance-left-text 1.5s infinite alternate ease-in-out;
+        }
+        
+        .cat-right {
+            right: 5%;
+            animation: dance-right-text 1.5s infinite alternate ease-in-out;
+        }
+        
+        @keyframes dance-left-text {
+            0% { transform: translateX(0) rotate(-8deg); }
+            50% { transform: translateX(5px) rotate(8deg); }
+            100% { transform: translateX(0) rotate(-8deg); }
+        }
+        
+        @keyframes dance-right-text {
+            0% { transform: translateX(0) rotate(8deg) scaleX(-1); }
+            50% { transform: translateX(-5px) rotate(-8deg) scaleX(-1); }
+            100% { transform: translateX(0) rotate(8deg) scaleX(-1); }
+        }
+
+        @keyframes cat-bob {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px) scaleY(1.05); } 
+            100% { transform: translateY(0); }
+        }
+        
+        /* Panic State for Cats */
+        .dancing-cat.panicked {
+            animation: none !important; 
+            transform: none !important; 
+            filter: grayscale(100%); 
+        }
+
+        .dancing-cat.panicked .cat-emoji {
+            animation: cat-shake 0.1s infinite alternate; 
+            transform: none !important; 
+        }
+        
+        @keyframes cat-shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            100% { transform: translate(-1px, -1px) rotate(0deg); }
+        }
+        
+        @media (max-width: 640px) {
+            .game-container {
+                height: 90vh;
+                width: 95vw;
+                border-width: 5px;
+                border-radius: 15px;
+            }
+            .machine { width: 65px; height: 75px; font-size: 0.9rem; }
+            .machines { gap: 5px; }
+            .customer { width: 70px; height: 70px; }
+            .bubble { padding: 6px 10px; font-size: 0.75rem; top: -45px; }
+            .customer.vip .bubble { font-size: 0.8rem; }
+            .patience-bar-container { top: -60px; }
+            .customer.vip .patience-bar-container { top: -65px; }
+            
+            .dancing-cat {
+                font-size: 3rem; 
+                bottom: 5%;
+                height: 90px;
+            }
+            .cat-left { left: 1%; }
+            .cat-right { right: 1%; }
+            .customer.vip .bubble::before, .customer.vip .bubble::after {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <div class="score-container flex items-center gap-1">
+            <span>🐾</span>
+            <span id="score">0</span>
+            <span class="text-sm">(Lv.<span id="level">1</span>)</span>
+        </div>
+        <div class="timer-container flex items-center gap-1">
+            <span>⏰</span>
+            <span id="timer">60</span> 秒
+        </div>
+    </div>
+    <div class="game-area">
+        <div class="game-area-background"></div>
+        <div class="game-area-content">
+            <div class="machines">
+                <button id="latte-machine" class="machine latte active" data-type="latte" disabled>貓掌拿鐵</button>
+                <button id="cappuccino-machine" class="machine cappuccino" data-type="cappuccino" disabled>奶泡卡布</button>
+                <button id="espresso-machine" class="machine espresso" data-type="espresso" disabled>貓眼濃縮</button>
+                <button id="americano-machine" class="machine americano" data-type="americano" disabled>美式咖啡</button>
+                <button id="green_tea-machine" class="machine green_tea" data-type="green_tea" disabled>貓草綠茶</button>
+                <button id="black_tea-machine" class="machine black_tea" data-type="black_tea" disabled>喵喵紅茶</button>
+            </div>
+            <div id="customers-container" class="customers relative h-full">
+                <!-- Customers will be added here by JS -->
+            </div>
+        </div>
+        <div class="table"></div>
+    </div>
+</div>
+
+<!-- Spacebar Penalty Overlay -->
+<div id="penalty-overlay" class="overlay-screen hidden">
+    <div id="penalty-box" class="message-box bg-red-100 border-red-700 border-8 transform transition-transform duration-50" style="color:#d32f2f;">
+        <h2 class="text-3xl font-bold mb-4 text-red-700">🚨 喵嗚！點錯啦！ 🚨</h2>
+        <p class="mb-6 text-xl font-bold">快速連按 **空白鍵** 30 次才能繼續出餐喔！</p>
+        <div class="text-7xl font-extrabold my-8 text-red-900 animate-pulse" id="spacebar-counter">0 / 30</div>
+        <p class="text-sm text-gray-600">（貓貓們在等呢，快點！）</p>
+    </div>
+</div>
+
+<!-- Start/End Overlay -->
+<div id="overlay" class="overlay-screen">
+    <div id="message-box" class="message-box">
+        <h2 id="message-title" class="text-3xl font-bold mb-3">🐱 喵喵咖啡廳 🐱 VIP 挑戰！</h2>
+        <p id="message-text" class="mb-6">你準備好為貓貓客人們服務了嗎？注意看，偶爾會有**閃亮黃金貓 VIP** 點**組合餐**，完成訂單來獲得高額貓爪金幣！</p>
+        <button id="start-button">開始營業！喵！</button>
+    </div>
+</div>
+
+<!-- Dancing Cats (Emoji/Text-based) -->
+<div id="cat-left" class="dancing-cat cat-left"><span class="cat-emoji">😹</span></div>
+<div id="cat-right" class="dancing-cat cat-right"><span class="cat-emoji">😼</span></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+        const timerDisplay = document.getElementById('timer');
+        const customersContainer = document.getElementById('customers-container');
+        const overlay = document.getElementById('overlay');
+        const messageTitle = document.getElementById('message-title');
+        const messageText = document.getElementById('message-text');
+        const startButton = document.getElementById('start-button');
+        
+        // Cat Elements
+        const catLeft = document.getElementById('cat-left');
+        const catRight = document.getElementById('cat-right');
+        const catEmojiLeft = catLeft.querySelector('.cat-emoji');
+        const catEmojiRight = catRight.querySelector('.cat-emoji');
+        const DANCING_EMOJIS = ['😹', '😼'];
+        const PANIC_EMOJIS = ['😱', '😵'];
+
+        // Penalty Elements
+        const penaltyOverlay = document.getElementById('penalty-overlay');
+        const penaltyBox = document.getElementById('penalty-box');
+        const spacebarCounterDisplay = document.getElementById('spacebar-counter');
+
+        const machines = {
+            'latte': document.getElementById('latte-machine'),
+            'cappuccino': document.getElementById('cappuccino-machine'),
+            'espresso': document.getElementById('espresso-machine'),
+            'americano': document.getElementById('americano-machine'),
+            'green_tea': document.getElementById('green_tea-machine'),
+            'black_tea': document.getElementById('black_tea-machine')
+        };
+        
+        const customerPositions = ['customer-1', 'customer-2', 'customer-3'];
+        const coffeeNames = {
+            'latte': '貓掌拿鐵 🐾',
+            'cappuccino': '奶泡卡布 🥛',
+            'espresso': '貓眼濃縮 🥃',
+            'americano': '美式咖啡 ☕',
+            'green_tea': '貓草綠茶 🌿',
+            'black_tea': '喵喵紅茶 🍂'
+        };
+        
+        // Cat Colors for normal customers
+        const catColors = ['cat-beige', 'cat-orange', 'cat-gray', 'cat-black', 'cat-white'];
+
+        // Game State
+        let score = 0;
+        let timeLeft = 60; 
+        let timerInterval;
+        let customerSpawnInterval;
+        let patienceInterval; 
+        let customers = [];
+        let unlockedCoffeeTypes = ['latte'];
+        let gameLevel = 1;
+        const levelThresholds = [50, 150, 300, 500, 750]; 
+        const maxCustomers = 3;
+        let isGameRunning = false;
+        
+        // VIP Combo State
+        let pendingCombo = null; // e.g., { customerId: 'cust-123', steps: ['espresso'], totalSteps: 2, element: ... }
+        const VIP_SPAWN_CHANCE = 0.25; // 25% chance to spawn a VIP if space allows
+        const VIP_COMBO_BONUS = 50;
+
+        // Impatience Constants
+        const MAX_PATIENCE = 10;
+        const PATIENCE_DECAY_RATE = 1.5; // Seconds per patience point lost (total 15s)
+        const PATIENCE_LOST_SCORE = 20; // Score penalty for a customer leaving
+
+        // Penalty State
+        const SPACEBAR_COUNT = 30;
+        let spacebarCount = 0;
+
+        // --- Utility Functions ---
+
+        /** Creates a simple SVG customer icon for a cat, with a random color */
+        function createCatIcon(isVip = false, currentComboStep = 0, totalComboSteps = 2) {
+            const DARK_BROWN = '#5a2e0c'; // Deeper brown for cat features
+            let faceColorClass = 'cat-beige'; // Default beige cat
+            
+            if (isVip) {
+                faceColorClass = ''; // VIP uses its own styling
+            } else {
+                faceColorClass = catColors[Math.floor(Math.random() * catColors.length)];
+            }
+            
+            let faceFill = isVip ? '#FFD700' : 'var(--face-color, #f0ead6)'; // Use CSS variable or gold
+            
+            // Simplified SVG for basic cats
+            let svgContent = `
+                <path d="M20 30 L0 10 L40 10 Z" fill="${DARK_BROWN}"/> <!-- Left Ear -->
+                <path d="M80 30 L100 10 L60 10 Z" fill="${DARK_BROWN}"/> <!-- Right Ear -->
+                <circle cx="35" cy="45" r="8" fill="#fff"/> <!-- Left Eye White -->
+                <circle cx="65" cy="45" r="8" fill="#fff"/> <!-- Right Eye White -->
+                <circle cx="35" cy="45" r="4" fill="${DARK_BROWN}"/> <!-- Left Pupil -->
+                <circle cx="65" cy="45" r="4" fill="${DARK_BROWN}"/> <!-- Right Pupil -->
+                <path d="M50 55 C45 60, 55 60, 50 65 C45 60, 55 60, 50 55" fill="#f08080"/> <!-- Nose -->
+                <path d="M40 70 Q50 80 60 70" fill="none" stroke="${DARK_BROWN}" stroke-width="3" stroke-linecap="round"/> <!-- Mouth -->
+            `;
+
+            if (isVip) {
+                // VIP (Golden Cat) SVG
+                svgContent = `
+                    <circle cx="50" cy="50" r="45" fill="#FFD700"/>
+                    <path d="M20 30 L0 10 L40 10 Z" fill="${DARK_BROWN}"/>
+                    <path d="M80 30 L100 10 L60 10 Z" fill="${DARK_BROWN}"/>
+                    <rect x="25" y="40" width="50" height="15" rx="5" fill="${DARK_BROWN}"/> <!-- Sunglasses -->
+                    <rect x="30" y="42" width="15" height="10" fill="#fff" opacity="0.3"/> <!-- Sunglass glint -->
+                    <path d="M50 55 C45 60, 55 60, 50 65 C45 60, 55 60, 50 55" fill="#f08080"/> <!-- Nose -->
+                    <path d="M40 70 Q50 80 60 70" fill="none" stroke="${DARK_BROWN}" stroke-width="3" stroke-linecap="round"/>
+                `;
+            }
+            
+            // Add combo step indicator for VIPs
+            let comboIndicator = '';
+            if (isVip) {
+                 comboIndicator = `<text x="50" y="95" text-anchor="middle" font-size="20" fill="${DARK_BROWN}" font-weight="bold">${currentComboStep}/${totalComboSteps}</text>`;
+            }
+
+            // Use inline style for non-VIP cats to set their random color
+            let style = isVip ? '' : `style="background-color: var(--${faceColorClass})"`;
+            
+            return `<div class="customer-icon ${faceColorClass}" ${style}>
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            ${!isVip ? `<circle cx="50" cy="50" r="45" fill="currentColor"/>` : ''} <!-- Fills with the BG color class -->
+                            ${svgContent}
+                            ${comboIndicator}
+                        </svg>
+                    </div>`;
+        }
+
+
+        function showTemporaryMessage(text, isError = false, isCombo = false) {
+            const tempMessage = document.createElement('div');
+            tempMessage.classList.add('temp-message');
+            if (isError) {
+                tempMessage.classList.add('error-message');
+            }
+            if (isCombo) {
+                tempMessage.classList.add('combo-message');
+            }
+            tempMessage.textContent = text;
+            document.body.appendChild(tempMessage);
+            setTimeout(() => {
+                tempMessage.remove();
+            }, 1500);
+        }
+
+        // --- Game Logic ---
+
+        function startGame() {
+            if (isGameRunning) return;
+            isGameRunning = true;
+            score = 0;
+            timeLeft = 60; 
+            gameLevel = 1;
+            unlockedCoffeeTypes = ['latte'];
+            pendingCombo = null;
+            
+            scoreDisplay.textContent = score;
+            levelDisplay.textContent = gameLevel;
+            timerDisplay.textContent = timeLeft;
+            customersContainer.innerHTML = '';
+            overlay.style.display = 'none';
+            penaltyOverlay.style.display = 'none'; 
+
+            resetCats();
+
+            // Reset machines and enable initial one
+            Object.values(machines).forEach(m => {
+                m.classList.remove('active');
+                m.disabled = true;
+            });
+            machines.latte.classList.add('active');
+            machines.latte.disabled = false;
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+
+            clearInterval(customerSpawnInterval);
+            customerSpawnInterval = setInterval(trySpawnCustomer, 1000); 
+            
+            clearInterval(patienceInterval); 
+            patienceInterval = setInterval(updateCustomerPatience, PATIENCE_DECAY_RATE * 1000);
+        }
+        
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            clearInterval(customerSpawnInterval);
+            clearInterval(patienceInterval); 
+            document.removeEventListener('keydown', handleSpacebarPress); 
+
+            resetCats(); 
+
+            messageTitle.textContent = `時間到！遊戲結束！`;
+            messageText.innerHTML = `喵嗚！你總共賺了 **${score} 貓爪金幣**，達到了 **Lv.${gameLevel}**！再來一局嗎？`;
+            startButton.textContent = '重新營業！喵！';
+            overlay.style.display = 'flex';
+        }
+        
+        function updateTimer() {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft;
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }
+
+        // --- Impatience Logic ---
+        
+        function updateCustomerPatience() {
+            if (!isGameRunning) return;
+
+            customers = customers.filter(customerElement => {
+                if (customerElement.patience === undefined) {
+                    customerElement.patience = MAX_PATIENCE; 
+                }
+
+                customerElement.patience -= 1;
+                
+                const bar = customerElement.querySelector('.patience-bar');
+                if (!bar) return true; // Failsafe if element is mid-removal
+                
+                const percent = (customerElement.patience / MAX_PATIENCE) * 100;
+                
+                bar.style.width = `${percent}%`;
+
+                if (percent <= 30) {
+                    customerElement.dataset.patienceLevel = 'critical';
+                } else if (percent <= 60) {
+                    customerElement.dataset.patienceLevel = 'low';
+                } else {
+                    customerElement.dataset.patienceLevel = 'normal';
+                }
+
+                if (customerElement.patience <= 0) {
+                    // Customer leaves! Penalty!
+                    
+                    // If the leaving customer was part of a pending combo, cancel it
+                    if (pendingCombo && pendingCombo.customerId === customerElement.dataset.customerId) {
+                        pendingCombo = null;
+                    }
+                    
+                    score = Math.max(0, score - PATIENCE_LOST_SCORE);
+                    scoreDisplay.textContent = score;
+                    showTemporaryMessage(`貓貓客人跑走了！扣 ${PATIENCE_LOST_SCORE} 貓爪金幣！`, true);
+                    customerElement.remove();
+                    return false; // Filter this customer out
+                }
+                
+                return true; // Keep this customer
+            });
+        }
+        
+        // --- Customer Handling ---
+
+        function createCustomer() {
+            const occupiedPositions = customers.map(c => c.dataset.position);
+            const availablePositions = customerPositions.filter(p => !occupiedPositions.includes(p));
+            
+            if (availablePositions.length === 0) return; 
+
+            const positionClass = availablePositions[Math.floor(Math.random() * availablePositions.length)];
+            
+            // Generate a unique ID for this customer
+            const customerId = `cust-${Date.now()}-${Math.random()}`;
+
+            let coffeeType = '';
+            let isVip = false;
+            let bubbleText = '';
+            let iconHTML = '';
+            let totalComboSteps = 0;
+
+            // Try to spawn a VIP
+            if (unlockedCoffeeTypes.length >= 2 && Math.random() < VIP_SPAWN_CHANCE) {
+                isVip = true;
+                totalComboSteps = 2;
+                // Pick two different types from unlocked
+                let type1 = unlockedCoffeeTypes[Math.floor(Math.random() * unlockedCoffeeTypes.length)];
+                let type2 = unlockedCoffeeTypes[Math.floor(Math.random() * unlockedCoffeeTypes.length)];
+                while (type1 === type2) {
+                    type2 = unlockedCoffeeTypes[Math.floor(Math.random() * unlockedCoffeeTypes.length)];
+                }
+                coffeeType = `${type1},${type2}`;
+                bubbleText = `<b>VIP:</b> ${coffeeNames[type1]} + ${coffeeNames[type2]}`;
+                iconHTML = createCatIcon(true, 0, totalComboSteps); // VIP Cat
+            } else {
+                // Spawn a normal customer
+                isVip = false;
+                totalComboSteps = 0;
+                coffeeType = unlockedCoffeeTypes[Math.floor(Math.random() * unlockedCoffeeTypes.length)];
+                bubbleText = `我想要 ${coffeeNames[coffeeType]}`;
+                iconHTML = createCatIcon(false); // Regular Cat
+            }
+            
+            const customerElement = document.createElement('div');
+            customerElement.classList.add('customer', positionClass);
+            if (isVip) {
+                customerElement.classList.add('vip');
+            }
+            customerElement.dataset.coffeeType = coffeeType;
+            customerElement.dataset.position = positionClass; 
+            customerElement.dataset.customerId = customerId; // Assign the unique ID
+            customerElement.dataset.totalSteps = totalComboSteps; // Store combo steps
+            customerElement.patience = MAX_PATIENCE; 
+
+            customerElement.innerHTML = `
+                <div class="patience-bar-container">
+                    <div class="patience-bar"></div>
+                </div>
+                ${iconHTML}
+                <div class="bubble">${bubbleText}</div>
+            `;
+            
+            customersContainer.appendChild(customerElement);
+            customers.push(customerElement);
+        }
+        
+        function trySpawnCustomer() {
+            if (!isGameRunning) return;
+
+            if (customers.length < maxCustomers) {
+                createCustomer();
+            }
+        }
+        
+        function removeCustomer(customerId) {
+            const customerIndex = customers.findIndex(c => c.dataset.customerId === customerId);
+            if (customerIndex !== -1) {
+                customers[customerIndex].remove();
+                customers.splice(customerIndex, 1);
+            }
+        }
+
+
+        function checkLevelUp() {
+            let newLevel = gameLevel;
+
+            if (gameLevel === 1 && score >= levelThresholds[0]) { // 50
+                newLevel = 2;
+                unlockedCoffeeTypes.push('cappuccino');
+                machines.cappuccino.classList.add('active');
+                machines.cappuccino.disabled = false;
+                showTemporaryMessage('新飲品解鎖！奶泡卡布！');
+            } else if (gameLevel === 2 && score >= levelThresholds[1]) { // 150
+                newLevel = 3;
+                unlockedCoffeeTypes.push('espresso');
+                machines.espresso.classList.add('active');
+                machines.espresso.disabled = false;
+                showTemporaryMessage('恭喜！貓眼濃縮已解鎖！');
+            } else if (gameLevel === 3 && score >= levelThresholds[2]) { // 300
+                newLevel = 4;
+                unlockedCoffeeTypes.push('americano');
+                machines.americano.classList.add('active');
+                machines.americano.disabled = false;
+                showTemporaryMessage('新飲品解鎖！美式咖啡！');
+            } else if (gameLevel === 4 && score >= levelThresholds[3]) { // 500
+                newLevel = 5;
+                unlockedCoffeeTypes.push('green_tea');
+                machines.green_tea.classList.add('active');
+                machines.green_tea.disabled = false;
+                showTemporaryMessage('新飲品解鎖！貓草綠茶！');
+            } else if (gameLevel === 5 && score >= levelThresholds[4]) { // 750
+                newLevel = 6;
+                unlockedCoffeeTypes.push('black_tea');
+                machines.black_tea.classList.add('active');
+                machines.black_tea.disabled = false;
+                showTemporaryMessage('恭喜！所有飲品解鎖：喵喵紅茶！');
+            }
+            
+            if (newLevel !== gameLevel) {
+                gameLevel = newLevel;
+                levelDisplay.textContent = gameLevel;
+            }
+        }
+
+        // --- Cat Reaction Functions ---
+        
+        function panicCats() {
+            catLeft.classList.add('panicked');
+            catRight.classList.add('panicked');
+            catEmojiLeft.textContent = PANIC_EMOJIS[0]; // 😱
+            catEmojiRight.textContent = PANIC_EMOJIS[1]; // 😵
+        }
+        
+        function resetCats() {
+            catLeft.classList.remove('panicked');
+            catRight.classList.remove('panicked');
+            catEmojiLeft.textContent = DANCING_EMOJIS[0]; // 😹
+            catEmojiRight.textContent = DANCING_EMOJIS[1]; // 😼
+        }
+
+
+        // --- Penalty Functions ---
+
+        function startSpacebarPenalty() {
+            // Cat Reaction!
+            panicCats();
+
+            // Pause the main game loop 
+            isGameRunning = false; 
+            clearInterval(customerSpawnInterval);
+            clearInterval(patienceInterval); // Stop customer patience during penalty
+            
+            // Disable all machine clicks
+            Object.values(machines).forEach(m => m.disabled = true);
+
+            // Reset and show penalty screen
+            spacebarCount = 0;
+            spacebarCounterDisplay.textContent = `0 / ${SPACEBAR_COUNT}`;
+            penaltyOverlay.style.display = 'flex';
+            
+            // Add spacebar listener
+            document.addEventListener('keydown', handleSpacebarPress);
+            
+            // Show a visual warning
+            showTemporaryMessage('懲罰開始：連點空白鍵 30 次！', true);
+        }
+
+        function handleSpacebarPress(event) {
+            if (event.code === 'Space' && spacebarCount < SPACEBAR_COUNT) {
+                event.preventDefault(); 
+                spacebarCount++;
+                spacebarCounterDisplay.textContent = `${spacebarCount} / ${SPACEBAR_COUNT}`;
+                
+                // Add a visual feedback/shake
+                penaltyBox.style.transform = `scale(${1 + spacebarCount * 0.005}) rotate(${(spacebarCount % 2 === 0 ? 1 : -1) * 0.5}deg)`;
+                setTimeout(() => {
+                    penaltyBox.style.transform = 'scale(1) rotate(0deg)';
+                }, 50);
+
+                if (spacebarCount >= SPACEBAR_COUNT) {
+                    finishSpacebarPenalty();
+                }
+            }
+        }
+
+        function finishSpacebarPenalty() {
+            document.removeEventListener('keydown', handleSpacebarPress);
+            penaltyOverlay.style.display = 'none';
+            
+            // Cat Reaction!
+            resetCats();
+
+            // Resume game state
+            isGameRunning = true;
+
+            // Re-enable active machines
+            Object.values(machines).forEach(m => {
+                if (m.classList.contains('active')) {
+                    m.disabled = false;
+                }
+            });
+
+            // Resume loops
+            customerSpawnInterval = setInterval(trySpawnCustomer, 1000); 
+            patienceInterval = setInterval(updateCustomerPatience, PATIENCE_DECAY_RATE * 1000);
+
+            showTemporaryMessage('懲罰結束！繼續營業！');
+        }
+
+        // --- Core Game: Handle Order Click ---
+
+        function handleOrder(machineType) {
+            if (!isGameRunning || !machines[machineType].classList.contains('active')) {
+                return;
+            }
+
+            // --- 1. CHECKING FOR COMBO COMPLETION ---
+            if (pendingCombo) {
+                if (machineType === pendingCombo.steps[0]) {
+                    // COMBO SUCCESS!
+                    score += VIP_COMBO_BONUS;
+                    scoreDisplay.textContent = score;
+                    showTemporaryMessage(`⭐ VIP Combo 達成！ +${VIP_COMBO_BONUS} 貓爪金幣！ ⭐`, false, true);
+                    
+                    machines[machineType].classList.add('correct');
+                    setTimeout(() => machines[machineType].classList.remove('correct'), 300);
+
+                    removeCustomer(pendingCombo.customerId);
+                    pendingCombo = null; // Clear combo state
+                    checkLevelUp();
+                } else {
+                    // COMBO FAILED!
+                    showTemporaryMessage('Combo 順序錯了！喵！', true);
+                    // Reset combo state for that customer
+                    const vipCustomer = customers.find(c => c.dataset.customerId === pendingCombo.customerId);
+                    if (vipCustomer) {
+                        // Reset combo progress for this customer
+                        vipCustomer.dataset.currentStep = 0;
+                        vipCustomer.querySelector('.customer-icon svg text').textContent = `0/${vipCustomer.dataset.totalSteps}`;
+                    }
+                    pendingCombo = null; 
+                    startSpacebarPenalty(); // Trigger penalty
+                }
+                return; // Stop further checks
+            }
+
+            // --- 2. CHECKING FOR NORMAL ORDER ---
+            const customerIndex = customers.findIndex(c => 
+                c.dataset.coffeeType === machineType && !c.classList.contains('vip')
+            );
+
+            if (customerIndex !== -1) {
+                // NORMAL ORDER SUCCESS
+                score += 10;
+                scoreDisplay.textContent = score;
+                machines[machineType].classList.add('correct');
+                showTemporaryMessage(`+10 貓爪金幣！`);
+                
+                // Remove the customer
+                removeCustomer(customers[customerIndex].dataset.customerId);
+
+                setTimeout(() => machines[machineType].classList.remove('correct'), 300);
+                
+                checkLevelUp();
+                return; // Stop further checks
+            }
+            
+            // --- 3. CHECKING FOR COMBO START ---
+            const vipCustomer = customers.find(c => 
+                c.classList.contains('vip') && c.dataset.coffeeType.startsWith(machineType + ',')
+            );
+            
+            if (vipCustomer) {
+                // COMBO START
+                const types = vipCustomer.dataset.coffeeType.split(',');
+                pendingCombo = {
+                    customerId: vipCustomer.dataset.customerId,
+                    steps: [types[1]], // The *next* item to click
+                    totalSteps: types.length,
+                    element: vipCustomer
+                };
+                
+                // Update VIP customer visual
+                vipCustomer.dataset.currentStep = 1;
+                vipCustomer.querySelector('.customer-icon svg text').textContent = `1/${pendingCombo.totalSteps}`;
+
+                
+                showTemporaryMessage(`VIP (1/2)! 下一個: ${coffeeNames[types[1]]}`, false, true);
+                
+                machines[machineType].classList.add('correct');
+                setTimeout(() => machines[machineType].classList.remove('correct'), 300);
+                
+                return; // Stop further checks
+            }
+
+            // --- 4. CLICKED WRONG (MISS) ---
+            // If we are here, the click didn't match a combo, a normal order, or a combo start.
+            showTemporaryMessage('點錯飲料了！喵！', true);
+            startSpacebarPenalty();
+        }
+        
+        // --- Event Listeners ---
+        
+        Object.keys(machines).forEach(type => {
+            machines[type].addEventListener('click', () => handleOrder(type));
+        });
+        
+        startButton.addEventListener('click', startGame);
+
+        // Initial setup
+        penaltyOverlay.classList.add('hidden');
+        overlay.style.display = 'flex';
+        
+        // Fix for z-index stacking context in game-area
+        const gameArea = document.querySelector('.game-area');
+        const gameAreaContent = document.createElement('div');
+        gameAreaContent.classList.add('game-area-content');
+        while (gameArea.firstChild) {
+            gameAreaContent.appendChild(gameArea.firstChild);
+        }
+        const gameAreaBG = document.createElement('div');
+        gameAreaBG.classList.add('game-area-background');
+        gameArea.appendChild(gameAreaBG);
+        gameArea.appendChild(gameAreaContent);
+    });
+</script>
+</body>
+</html>
